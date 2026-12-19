@@ -1,7 +1,7 @@
 taratibuTASK
 
 What was built
-A Django to do and task management web app with user accounts, login, logout, and email password resets. It uses a shared layout in templates/base.html with Tailwind CSS via CDN (and local static fallback support), taratibuTASK in both the page title and header link, Gunicorn for production, and a Waitress shortcut inside manage.py for local runs.
+A Django to do and task management web app with user accounts, login, logout, and email password resets. It uses a shared layout in templates/base.html with Tailwind CSS via CDN (and local static fallback support),  Gunicorn for production and a Waitress shortcut inside manage.py for local runs.
 
 Stack and hosting
 Backend: Django (Python 3)
@@ -34,9 +34,8 @@ How to run it locally
 
 Known issues
 Public repo URLs on Render do not auto deploy on push, so you have to trigger a manual deploy or use a deploy hook.
-With DEBUG=False, any slip in ALLOWED_HOSTS (taratibutask.onrender.com) throws a 400 error, and brackets, quotes, or a missing https:// in CSRF_TRUSTED_ORIGINS (https://taratibutask.onrender.com) triggers CSRF failures.
+With DEBUG=False, any slip in ALLOWED_HOSTS (taratibutask.onrender.com) throws a 400 error, and brackets, quotes or a missing https:// in CSRF_TRUSTED_ORIGINS (https://taratibutask.onrender.com) triggers CSRF failures.
 Running manage.py with no arguments calls makemigrations automatically, which can leave stray migration files behind.
-Pointing local runs at TiDB Cloud can push accidental migrations or writes to live data.
-Render free tier instances can take a few seconds to wake up after sitting idle.
+Pointing local runs at TiDB Cloud can push accidental migrations or writes to liveRender free tier instances can take a few seconds to wake up after sitting idle.
 
 Test account credentials have been sent to :info@africantechnologyforum.org
