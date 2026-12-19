@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ todo_list.name }} | TaskFlow{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'dashboard' %}" class="text-sm text-indigo-600 hover:underline">&larr; Back to all lists</a>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <form method="post" action="{% url 'rename_list' todo_list.id %}" class="flex items-center gap-2 flex-1">
+            {% csrf_token %}
+            <input type="text" name="name" value="{{ todo_list.name }}" required maxlength="120"
+                   aria-label="List name"
+                   class="text-xl font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:outline-none px-1 py-0.5 w-full">
+            <button type="submit" class="text-xs font-medium text-slate-600 hover:text-indigo-600 px-2.5 py-1.5 rounded border border-slate-200 cursor-pointer">
+                Rename
+            </button>
+        </form>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full
+                         {% if todo_list.open_count > 0 %}bg-indigo-50 text-indigo-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                {{ todo_list.open_count }} open
+            </span>
+            <form method="post" action="{% url 'delete_list' todo_list.id %}"
+                  onsubmit="return confirm('Delete &quot;{{ todo_list.name|escapejs }}&quot; and all its items?');">
+                {% csrf_token %}
+                <button type="submit" class="text-xs font-medium text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded border border-red-200 cursor-pointer">
+                    Delete List
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<form method="post" action="{% url 'add_item' todo_list.id %}" class="flex flex-col sm:flex-row sm:items-end gap-2 mb-4">
+    {% csrf_token %}
+    <div class="flex-1">
+        <label for="id_item_text" class="block text-xs font-medium text-slate-600 mb-1">Task</label>
+        <input id="id_item_text" type="text" name="text" placeholder="Add a new item..." required maxlength="255" autofocus
+               class="w-full bg-white rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    </div>
+    <div class="sm:w-44">
+        <label for="id_due_date" class="block text-xs font-medium text-slate-600 mb-1">Due date</label>
+        <input id="id_due_date" type="date" name="due_date"
+               class="w-full bg-white rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    </div>
+    <button type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm cursor-pointer sm:h-[42px]">
+        Add
+    </button>
+</form>
+
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-medium">
+        <a href="?filter=all"
+           class="px-3 py-1.5 rounded-md {% if status_filter == 'all' or not status_filter %}bg-indigo-600 text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+            All
+        </a>
+        <a href="?filter=open"
+           class="px-3 py-1.5 rounded-md {% if status_filter == 'open' %}bg-indigo-600 text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+            Open
+        </a>
+        <a href="?filter=done"
+           class="px-3 py-1.5 rounded-md {% if status_filter == 'done' %}bg-indigo-600 text-white{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+            Done
+        </a>
+    </div>
+
+    {% if has_completed %}
+        <form method="post" action="{% url 'clear_completed' todo_list.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="filter" value="{{ status_filter|default:'all' }}">
+            <button type="submit"
+                    class="text-xs font-medium text-slate-600 hover:text-red-600 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-red-50 cursor-pointer">
+                Clear completed
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+{% if items %}
+    <ul class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+        {% for item in items %}
+            <li class="p-3.5 sm:p-4 flex items-center justify-between gap-3
+                       {% if item.id in overdue_ids %}bg-red-50/70 border-l-4 border-l-red-600{% elif item.is_done %}bg-slate-50/70{% endif %}">
+                {% if edit_item_id == item.id %}
+  <form method="post" action="{% url 'edit_item' item.id %}" class="flex flex-col sm:flex-row sm:items-end gap-2 flex-1">
+    {% csrf_token %}
+    <div class="flex-1">
+        <label for="id_edit_text_{{ item.id }}" class="sr-only">Task</label>
+        <input id="id_edit_text_{{ item.id }}" type="text" name="text" value="{{ item.text }}" required maxlength="255" autofocus
+               class="w-full rounded-lg border border-indigo-400 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    </div>
+    <div>
+        <label for="id_edit_due_date_{{ item.id }}" class="block text-[11px] font-medium text-slate-500 mb-0.5">Due date</label>
+        <input id="id_edit_due_date_{{ item.id }}" type="date" name="due_date" value="{{ item.due_date|date:'Y-m-d' }}"
+               class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    </div>
+    <div class="flex items-center gap-2">
+        <button type="submit" class="bg-indigo-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg cursor-pointer">
+            Save
+        </button>
+        <a href="{% url 'list_detail' todo_list.id %}{% if status_filter and status_filter != 'all' %}?filter={{ status_filter }}{% endif %}"
+           class="text-xs text-slate-500 hover:text-slate-700 px-2 py-1.5">
+            Cancel
+        </a>
+    </div>
+</form>
+
+                {% else %}
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <form method="post" action="{% url 'toggle_item' item.id %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    aria-label="{% if item.is_done %}Mark as not done{% else %}Mark as done{% endif %}"
+                                    class="w-5 h-5 rounded border flex items-center justify-center cursor-pointer
+                                           {% if item.is_done %}bg-emerald-600 border-emerald-600 text-white{% else %}border-slate-300 hover:border-indigo-500{% endif %}">
+                                {% if item.is_done %}&#10003;{% endif %}
+                            </button>
+                        </form>
+
+                        <div class="min-w-0 flex-1">
+                            <span class="text-sm break-words {% if item.is_done %}line-through text-slate-400{% elif item.id in overdue_ids %}text-red-950 font-medium{% else %}text-slate-800{% endif %}">
+                                {{ item.text }}
+                            </span>
+                            {% if item.due_date %}
+                                <div class="mt-0.5">
+                                    <span class="inline-flex items-center text-[11px] px-2 py-0.5 rounded-full
+                                                 {% if item.id in overdue_ids %}bg-red-100 text-red-800 font-semibold{% elif item.is_done %}bg-slate-100 text-slate-400{% else %}bg-slate-100 text-slate-600{% endif %}">
+                                        {% if item.id in overdue_ids %}Overdue &middot; {% endif %}{{ item.due_date|date:"M j, Y" }}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="?edit={{ item.id }}{% if status_filter and status_filter != 'all' %}&filter={{ status_filter }}{% endif %}"
+                           class="text-xs text-slate-500 hover:text-indigo-600 px-2 py-1 rounded">
+                            Edit
+                        </a>
+                        <form method="post" action="{% url 'delete_item' item.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs text-slate-400 hover:text-red-600 px-2 py-1 rounded cursor-pointer">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center">
+        <p class="text-sm text-slate-500">
+            {% if status_filter == 'open' %}
+                No open items in this list.
+            {% elif status_filter == 'done' %}
+                No completed items in this list yet.
+            {% else %}
+                No items in this list yet. Add your first task above.
+            {% endif %}
+        </p>
+    </div>
+{% endif %}
+{% endblock %}

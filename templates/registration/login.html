@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Log In | TaskFlow{% endblock %}
+
+
+{% block content %}
+
+{% if messages %}
+    <div class="max-w-md mx-auto mb-4 space-y-2 text-center">
+        {% for message in messages %}
+            <div role="alert"
+                 class="p-3 rounded-lg text-sm border {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800{% else %}bg-slate-50 border-slate-200 text-slate-800{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm">
+    <h1 class="text-2xl font-bold mb-1">Welcome back</h1>
+    <p class="text-sm text-slate-500 mb-6">Log in to access your to-do lists.</p>
+
+    {% if form.errors %}
+        <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+            Invalid username or password. Please check your credentials and try again.
+        </div>
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label for="id_username" class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+            <input type="text" name="username" id="id_username" required autofocus autocomplete="username"
+                   value="{{ form.username.value|default:'' }}"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+            <label for="id_password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+            <input type="password" name="password" id="id_password" required autocomplete="current-password"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm cursor-pointer">
+            Log in
+        </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+        Don't have an account?
+        <a href="{% url 'signup' %}" class="text-indigo-600 font-medium hover:underline">Sign up</a>
+    </p>
+      <div class="mt-2 text-center">
+    <a href="{% url 'password_reset' %}" class="text-sm text-indigo-600 hover:underline">
+        Forgot password?
+    </a>
+       </div>
+</div>
+{% endblock %}

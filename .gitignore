@@ -1,0 +1,30 @@
+# Virtual environment & Python bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment variables & secrets (SECRET_KEY, EMAIL_HOST_PASSWORD)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local SQLite database & runtime files
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+*.log
+media/
+staticfiles/
+
+# PyCharm & Windows metadata
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini

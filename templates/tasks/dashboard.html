@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Lists | TaskFlow{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold">My Lists</h1>
+    <p class="text-sm text-slate-500">Create a list or open one to manage its tasks.</p>
+</div>
+
+<form method="post" action="{% url 'create_list' %}" class="flex flex-col sm:flex-row gap-2 mb-8">
+    {% csrf_token %}
+    <input type="text" name="name" placeholder="New list name..." required maxlength="120"
+           class="flex-1 bg-white rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <button type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm cursor-pointer">
+        + Create List
+    </button>
+</form>
+
+{% if lists %}
+    <div class="grid gap-3 sm:grid-cols-2">
+        {% for todo_list in lists %}
+            <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between hover:border-indigo-300 transition">
+                <a href="{% url 'list_detail' todo_list.id %}" class="flex-1 min-w-0 pr-3">
+                    <h2 class="font-semibold text-slate-900 truncate">{{ todo_list.name }}</h2>
+                    <span class="inline-block mt-1 text-xs font-medium px-2.5 py-0.5 rounded-full
+                                 {% if todo_list.open_count > 0 %}bg-indigo-50 text-indigo-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                        {{ todo_list.open_count }} open
+                    </span>
+                </a>
+                <form method="post" action="{% url 'delete_list' todo_list.id %}"
+                      onsubmit="return confirm('Delete &quot;{{ todo_list.name|escapejs }}&quot; and all its items?');">
+                    {% csrf_token %}
+                    <button type="submit" title="Delete list"
+                            class="text-xs text-slate-400 hover:text-red-600 px-2 py-1 rounded cursor-pointer">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center">
+        <p class="text-slate-600 font-medium">You don't have any lists yet.</p>
+        <p class="text-sm text-slate-400 mt-1">Type a list name above and click Create List to get started.</p>
+    </div>
+{% endif %}
+{% endblock %}
