@@ -36,6 +36,5 @@ Known issues
 Public repo URLs on Render do not auto deploy on push, so you have to trigger a manual deploy or use a deploy hook.
 With DEBUG=False, any slip in ALLOWED_HOSTS (taratibutask.onrender.com) throws a 400 error, and brackets, quotes or a missing https:// in CSRF_TRUSTED_ORIGINS (https://taratibutask.onrender.com) triggers CSRF failures.
 Running manage.py with no arguments calls makemigrations automatically, which can leave stray migration files behind.
-Pointing local runs at TiDB Cloud can push accidental migrations or writes to liveRender free tier instances can take a few seconds to wake up after sitting idle.
 
 Test account credentials have been sent to :info@africantechnologyforum.org
