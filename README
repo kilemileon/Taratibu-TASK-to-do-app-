@@ -1,0 +1,40 @@
+taratibuTASK
+
+What was built
+A Django to do and task management web app with user accounts, login, logout, and email password resets. It uses a shared layout in templates/base.html with Tailwind CSS via CDN (and local static fallback support), taratibuTASK in both the page title and header link, Gunicorn for production, and a Waitress shortcut inside manage.py for local runs.
+
+Stack and hosting
+Backend: Django (Python 3)
+Servers: Gunicorn in production, Waitress for local runs
+Database: TiDB Cloud (MySQL compatible)
+Frontend: Django templates, Tailwind CSS CDN, collectstatic for static files
+Email: Gmail SMTP with TLS and App Passwords
+Hosting: Render Web Service (taratibutask, https://taratibutask.onrender.com)
+Repo: GitHub (https://github.com/kilemileon/Taratibu-TASK-to-do-app-.git)
+
+How to run it locally
+1. Clone the repo and enter the folder:
+   git clone https://github.com/kilemileon/Taratibu-TASK-to-do-app-.git
+   cd Taratibu-TASK-to-do-app-
+2. Create and activate a virtual environment:
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+3. Install packages:
+   pip install -r requirements.txt
+4. Set your environment variables (in .env or your PyCharm run config):
+   SECRET_KEY
+   DEBUG=True
+   ALLOWED_HOSTS=127.0.0.1,localhost
+   DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT
+   Optional email vars: EMAIL_BACKEND, EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL
+5. Run migrations and start the server:
+   python manage.py migrate
+   python manage.py runserver
+   Or just run manage.py with no arguments to auto migrate and launch Waitress on http://127.0.0.1:8000.
+
+Known issues
+Public repo URLs on Render do not auto deploy on push, so you have to trigger a manual deploy or use a deploy hook.
+With DEBUG=False, any slip in ALLOWED_HOSTS (taratibutask.onrender.com) throws a 400 error, and brackets, quotes, or a missing https:// in CSRF_TRUSTED_ORIGINS (https://taratibutask.onrender.com) triggers CSRF failures.
+Running manage.py with no arguments calls makemigrations automatically, which can leave stray migration files behind.
+Pointing local runs at TiDB Cloud can push accidental migrations or writes to live data.
+Render free tier instances can take a few seconds to wake up after sitting idle.
