@@ -38,3 +38,5 @@ With DEBUG=False, any slip in ALLOWED_HOSTS (taratibutask.onrender.com) throws a
 Running manage.py with no arguments calls makemigrations automatically, which can leave stray migration files behind.
 Pointing local runs at TiDB Cloud can push accidental migrations or writes to live data.
 Render free tier instances can take a few seconds to wake up after sitting idle.
+
+Test account credentials have been sent to :info@africantechnologyforum.org
